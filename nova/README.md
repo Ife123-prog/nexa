@@ -1,5 +1,7 @@
 # NOVA
 
+**Author:** Ife
+
 NOVA is a responsive movie and TV discovery prototype. Catalog titles, descriptions, release dates, ratings, genres and artwork come from TMDb. Users can search and filter the catalog and save a watchlist in their browser. Eligible full-length movies are embedded from Internet Archive.
 
 ## Run locally
