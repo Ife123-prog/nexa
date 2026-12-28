@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10130f" />
+    <meta name="description" content="Discover movies and series, save a watchlist, and find eligible films to watch." />
+    <title>NOVA — Stories for a little further out</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NOVA home">NOVA</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-nav="home">Discover</button>
+        <button class="nav-link" type="button" data-nav="films">Films</button>
+        <button class="nav-link" type="button" data-nav="series">Series</button>
+        <button class="nav-link" type="button" data-nav="list">My list <span class="list-count" id="list-count">0</span></button>
+      </nav>
+      <div class="header-actions">
+        <label class="search-box" id="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="search-input" type="search" placeholder="Search stories" aria-label="Search stories" autocomplete="off" />
+          <kbd>/</kbd>
+        </label>
+        <button class="profile-button" id="profile-button" type="button" aria-label="Set up your profile">
+          <span class="avatar" id="profile-avatar">N</span><span class="profile-label" id="profile-label">Your profile</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <div class="hero-kicker">YOUR NEXT STORY IS OUT THERE</div>
+          <h1 id="hero-title">NOVA</h1>
+          <p class="hero-subtitle">Every movie you actually want to watch, in one place.</p>
+          <p class="hero-description">Discover movies and series with ratings, artwork and details.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" id="explore-catalog" type="button">Explore the collection <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="hero-bottom"><span class="hero-tag">MOVIE & TV DISCOVERY</span><span class="hero-scroll-cue">SCROLL TO DISCOVER ↓</span></div>
+      </section>
+
+      <section class="browse-bar" aria-label="Browse by genre">
+        <div class="browse-label"><span>YOUR UNIVERSE</span><strong>Find your next favourite.</strong></div>
+        <div class="genre-list" id="genre-list" aria-label="Genres"></div>
+      </section>
+
+      <section class="content-section" id="catalog">
+        <div id="catalog-content"></div>
+      </section>
+      <section class="closing-note"><span>Eligible public-domain and Creative Commons films can play from Internet Archive.</span><button id="about-button" type="button">About this experience</button></section>
+    </main>
+
+    <footer class="footer">
+      <a class="footer-brand" href="#">NOVA</a>
+      <span>Built by Ife for his personal use.</span>
+      <a class="footer-credit-logo" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database (TMDB)"><img src="./tmdb-logo.svg" alt="The Movie Database" width="72" height="10" /></a>
+      <span class="footer-copy">This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</span>
+    </footer>
+    <div id="onboarding-root"></div>
+    <div id="modal-root"></div>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
