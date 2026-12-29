@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080a0c" />
+    <meta name="description" content="Global fixtures, scores, and official sports broadcaster links." />
+    <title>Volta — Your daily match center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header" id="top">
+      <div class="header-main">
+        <div class="brand-stack">
+          <a class="brand" href="#top" aria-label="Volta home">
+            <span class="brand-mark" aria-hidden="true">V</span>
+            <span class="brand-name">VOLTA<span>.</span><small>SPORTS</small></span>
+          </a>
+          <a class="login-link" id="login-link" href="./login.html">Sign in</a>
+        </div>
+        <div class="search-control">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search-input" type="search" aria-label="Search teams, leagues, or sports" aria-controls="team-suggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Search teams, leagues, or sports" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="search-suggestions" id="team-suggestions" role="status" aria-live="polite" aria-label="Team suggestions" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="active" href="#schedule">Match center</a>
+          <a href="#watch-guide">Where to watch</a>
+        </nav>
+        <div class="header-live" aria-live="polite">
+          <span class="live-pulse" aria-hidden="true"></span>
+          <strong id="live-count">0</strong>
+          <span>LIVE</span>
+        </div>
+      </div>
+      <nav class="sport-nav" id="sport-filter" aria-label="Browse sports"></nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> YOUR DAILY MATCH CENTER</p>
+          <h1 id="hero-title">All sports.<br /><span>One pulse.</span></h1>
+          <p class="hero-description">
+            The fixtures, scores, and official broadcast details you need to stay close to the game.
+          </p>
+          <div class="hero-meta">
+            <span id="hero-date">Loading matchday</span>
+            <span class="hero-meta-divider" aria-hidden="true"></span>
+            <span id="hero-count">Loading fixtures</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-art-mark">V</span>
+          <span class="hero-art-cut"></span>
+        </div>
+        <aside class="spotlight-panel" aria-labelledby="spotlight-title">
+          <div class="spotlight-heading">
+            <div>
+              <p class="panel-kicker">THE MATCHDAY</p>
+              <h2 id="spotlight-title">Featured fixture</h2>
+            </div>
+            <span class="spotlight-index">01 <span>/</span> TODAY</span>
+          </div>
+          <div id="spotlight-event">
+            <div class="spotlight-loading">Loading today’s fixtures…</div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="schedule" id="schedule" aria-labelledby="schedule-title">
+        <div class="schedule-toolbar">
+          <div class="date-controls">
+            <div class="date-tabs" role="group" aria-label="Choose match day">
+              <button type="button" data-day-offset="-1">Yesterday</button>
+              <button type="button" data-day-offset="0">Today</button>
+              <button type="button" data-day-offset="1">Tomorrow</button>
+            </div>
+            <button class="upcoming-button" id="upcoming-button" type="button" aria-pressed="false">Next 7 days</button>
+            <label class="date-picker">
+              <span class="sr-only">Choose a date</span>
+              <input id="event-date" type="date" />
+            </label>
+          </div>
+          <div class="filter-controls" aria-label="Additional filters">
+            <label>
+              <span class="sr-only">Filter by league</span>
+              <select id="league-filter">
+                <option value="">All leagues</option>
+              </select>
+            </label>
+            <label>
+              <span class="sr-only">Filter by broadcaster country</span>
+              <select id="country-filter">
+                <option value="">All countries</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p class="catalog-message" id="league-catalog-message" role="status" aria-live="polite" hidden></p>
+
+        <div class="schedule-heading">
+          <div>
+            <p class="eyebrow">ALL THE ACTION</p>
+            <h2 id="schedule-title">Fixtures &amp; scores</h2>
+          </div>
+          <span class="event-count" id="event-count" aria-live="polite">— events</span>
+        </div>
+        <div class="data-message" id="data-message" role="status" aria-live="polite">
+          Loading the schedule…
+        </div>
+        <div class="event-list" id="event-list"></div>
+      </section>
+
+      <aside class="watch-guide" id="watch-guide">
+        <span class="watch-guide-icon" aria-hidden="true">↗</span>
+        <div>
+          <p class="eyebrow">OFFICIAL BROADCASTS</p>
+          <h2>Know where to watch.</h2>
+          <p>
+            Broadcast rights vary by country. Volta links to recognized broadcasters’
+            official sites and does not host or embed streams.
+          </p>
+        </div>
+        <span class="watch-guide-note">Times shown in your local timezone</span>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#top">VOLTA<span>.</span></a>
+      <p class="footer-credit">Built by <strong>Ife</strong></p>
+      <a href="https://www.thesportsdb.com/" target="_blank" rel="noopener noreferrer">
+        DATA BY THESPORTSDB <span aria-hidden="true">↗</span>
+      </a>
+    </footer>
+  </body>
+</html>

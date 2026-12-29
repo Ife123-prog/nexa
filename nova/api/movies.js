@@ -2,7 +2,7 @@
 
 const API_BASE = "https://api.themoviedb.org/3";
 const TYPES = new Set(["movie", "tv"]);
-const ROUTES = new Set(["trending", "popular", "search", "discover", "genres", "details"]);
+const ROUTES = new Set(["trending", "popular", "search", "discover", "genres", "details", "providers"]);
 
 function failure(status, code, message) {
   return { status, body: { error: { code, message } } };
@@ -16,7 +16,7 @@ async function getTmdbData(params, env = process.env) {
   }
 
   const id = Number(params.id);
-  if (route === "details" && (!Number.isSafeInteger(id) || id < 1)) {
+  if ((route === "details" || route === "providers") && (!Number.isSafeInteger(id) || id < 1)) {
     return failure(400, "invalid_request", "A valid title ID is required.");
   }
 
@@ -46,7 +46,9 @@ async function getTmdbData(params, env = process.env) {
           ? `/discover/${type}`
           : route === "genres"
             ? `/genre/${type}/list`
-            : `/${type}/${id}`;
+            : route === "providers"
+              ? `/${type}/${id}/watch/providers`
+              : `/${type}/${id}`;
   const url = new URL(`${API_BASE}${path}`);
   url.searchParams.set("language", "en-US");
   if (route === "search") {

@@ -2,7 +2,7 @@
 
 const STORAGE_KEY = "nova-tmdb-list-v1";
 const PROFILE_STORAGE_KEY = "nova-profile-v1";
-const PRIVACY_POLICY_VERSION = "1";
+const PRIVACY_POLICY_VERSION = "2";
 const IMAGE_BASE = "https://image.tmdb.org/t/p/";
 const MAX_TITLES_PER_SHELF = 6;
 const MAX_GENRE_CHIPS = 10;
@@ -403,11 +403,92 @@ async function openDetails(movieId, type) {
       button.textContent = isSaved ? "✓ In my list" : "+ My list";
     });
     root.querySelector(".modal-close").focus();
+    loadWatchProviders(detailedMovie, type, root);
     loadArchiveAvailability(detailedMovie, type, root);
   } catch (error) {
     if (currentModalMovie !== movie) return;
     root.innerHTML = `<div class="modal-backdrop"><section class="modal about-modal" role="dialog" aria-modal="true"><button class="modal-close" type="button" aria-label="Close details">×</button><h2>Could not load title details</h2><p>${escapeHTML(error.message)}</p></section></div>`;
     root.querySelector(".modal-close").addEventListener("click", closeModal);
+  }
+}
+
+function browserRegion() {
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale || navigator.language || "";
+  return locale.match(/[-_]([a-z]{2})(?:$|[-_])/i)?.[1].toUpperCase() || "US";
+}
+
+function regionName(code) {
+  try {
+    return new Intl.DisplayNames([navigator.language], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+function providerMarkup(provider) {
+  if (!provider || typeof provider.provider_name !== "string" || !provider.provider_name) return "";
+  const logo = typeof provider.logo_path === "string" && provider.logo_path.startsWith("/")
+    ? `${IMAGE_BASE}w92${provider.logo_path}`
+    : "";
+  return `<span class="watch-provider">${logo ? `<img src="${escapeHTML(logo)}" alt="" loading="lazy" />` : ""}<span>${escapeHTML(provider.provider_name)}</span></span>`;
+}
+
+function safeProviderLink(value) {
+  if (typeof value !== "string") return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function renderWatchProviders(data, status) {
+  const results = data?.results && typeof data.results === "object" ? data.results : {};
+  const regions = Object.keys(results)
+    .filter((code) => /^[A-Z]{2}$/.test(code) && results[code] && typeof results[code] === "object")
+    .sort((a, b) => regionName(a).localeCompare(regionName(b)));
+  if (!regions.length) {
+    status.textContent = "TMDb currently lists no official streaming, rental, or purchase options for this title.";
+    return;
+  }
+
+  const requestedRegion = browserRegion();
+  const selectedRegion = regions.includes(requestedRegion) ? requestedRegion : regions.includes("US") ? "US" : regions[0];
+  const categories = [
+    ["flatrate", "Streaming"],
+    ["free", "Free"],
+    ["ads", "With ads"],
+    ["rent", "Rent"],
+    ["buy", "Buy"],
+  ];
+  const options = regions.map((code) => `<option value="${code}" ${code === selectedRegion ? "selected" : ""}>${escapeHTML(regionName(code))}</option>`).join("");
+
+  function renderRegion(region) {
+    const regionData = results[region];
+    const groups = categories.map(([key, label]) => {
+      const providers = Array.isArray(regionData[key]) ? regionData[key].map(providerMarkup).filter(Boolean) : [];
+      return providers.length
+        ? `<div class="watch-provider-group"><strong>${label}</strong><div class="watch-provider-list">${providers.join("")}</div></div>`
+        : "";
+    }).filter(Boolean).join("");
+    const link = safeProviderLink(regionData.link);
+    status.innerHTML = `<div class="watch-provider-heading"><div><strong>Where to watch</strong><small>Availability only; playback opens with the provider.</small></div><label>Country<select data-provider-region aria-label="Country for watch availability">${options}</select></label></div>${groups || `<p class="watch-provider-empty">TMDb has no provider options listed for ${escapeHTML(regionName(region))}.</p>`}${link ? `<a class="watch-provider-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">View all options on TMDb ↗</a>` : `<p class="watch-provider-empty">TMDb did not provide a watch-options link for this country.</p>`}`;
+    status.querySelector("[data-provider-region]").addEventListener("change", (event) => renderRegion(event.target.value));
+  }
+
+  renderRegion(selectedRegion);
+}
+
+async function loadWatchProviders(movie, type, root) {
+  const status = root.querySelector("[data-watch-provider-status]");
+  try {
+    const data = await fetchTmdb({ route: "providers", type, id: movie.id });
+    if (currentModalMovie !== movie) return;
+    renderWatchProviders(data, status);
+  } catch (error) {
+    if (currentModalMovie !== movie) return;
+    status.textContent = `Official watch options could not be loaded: ${error.message}`;
   }
 }
 
@@ -464,7 +545,7 @@ function renderOnboarding() {
   const root = document.getElementById("onboarding-root");
   const nameSlide = `<label class="onboarding-field" for="profile-name">Your name<input id="profile-name" type="text" name="name" value="${escapeHTML(profileDraft.name)}" maxlength="40" autocomplete="name" placeholder="What should we call you?" required /></label><p class="onboarding-hint">This profile stays in this browser. No password or Google account needed.</p>`;
   const genreSlide = `<div class="genre-options" role="radiogroup" aria-label="Preferred movie genre">${PREFERRED_GENRES.map((genre) => `<button class="genre-option ${profileDraft.preferredGenre === genre.value ? "selected" : ""}" type="button" role="radio" aria-checked="${profileDraft.preferredGenre === genre.value}" data-profile-genre="${escapeHTML(genre.value)}">${escapeHTML(genre.name)}</button>`).join("")}</div><p class="onboarding-hint">Choose one. We’ll use it to tailor your starting collection.</p>`;
-  const privacySlide = `<div class="policy-reader" data-policy-reader tabindex="0" aria-label="Privacy notice. Read to the end to continue."><p><strong>What stays here</strong>Your name, preferred genre and watchlist are saved in this browser. Your name is not sent with catalog or film availability requests. There is no account, password or cloud sync.</p><p><strong>What gets shared</strong>Your selected genre and searches pass through NOVA’s server to TMDb; poster images load from TMDb directly. Film availability checks send the title and year through NOVA’s server to Internet Archive, whose player is embedded when available. NOVA also loads its Manrope font from Google Fonts. These services and NOVA’s host may receive request or connection data and handle it under their own privacy policies.</p><p><strong>Your choice</strong>You can change your profile from the button in the top bar. Clearing NOVA’s site data in this browser removes your saved profile and watchlist.</p></div><p class="policy-read-status" data-policy-read-status aria-live="polite">Scroll to the end of this notice to enable consent.</p><label class="consent-option"><input id="profile-consent" type="checkbox" disabled /><span>I’ve read and agree to this privacy notice.</span></label>`;
+  const privacySlide = `<div class="policy-reader" data-policy-reader tabindex="0" aria-label="Privacy notice. Read to the end to continue."><p><strong>What stays here</strong>Your name, preferred genre and watchlist are saved in this browser. Your name is not sent with catalog, watch-provider or film availability requests. There is no account, password or cloud sync.</p><p><strong>What gets shared</strong>Your selected genre, searches, and title IDs and types for details and official watch-provider lookups pass through NOVA’s server to TMDb; poster images load from TMDb directly. Film availability checks send the title and year through NOVA’s server to Internet Archive, whose player is embedded when available. NOVA also loads its Manrope font from Google Fonts. These services and NOVA’s host may receive request or connection data and handle it under their own privacy policies.</p><p><strong>Your choice</strong>You can change your profile from the button in the top bar. Clearing NOVA’s site data in this browser removes your saved profile and watchlist.</p></div><p class="policy-read-status" data-policy-read-status aria-live="polite">Scroll to the end of this notice to enable consent.</p><label class="consent-option"><input id="profile-consent" type="checkbox" disabled /><span>I’ve read and agree to this privacy notice.</span></label>`;
   const stepContent = [
     { title: "Welcome to NOVA", description: "Let’s set up your personal profile.", content: nameSlide },
     { title: "What do you like to watch?", description: "Choose the genre you reach for first.", content: genreSlide },

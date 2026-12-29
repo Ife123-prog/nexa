@@ -16,6 +16,7 @@ test("rejects unsupported routes, media types and malformed IDs before calling T
     { route: "trending", type: "other" },
     { route: ["trending", "search"], type: "movie" },
     { route: "details", type: "movie", id: "1/../../search" },
+    { route: "providers", type: "movie", id: "0" },
     { route: "search", type: "tv", query: "x" },
     { route: "discover", type: "movie", genre: "1&api_key=bad" },
     { route: "discover", type: "movie", genre: ["28", "12"] },
@@ -65,4 +66,20 @@ test("supports a server-side TMDb v3 API key without returning it to the client"
   assert.equal(new URL(requestUrl).searchParams.get("api_key"), "test-api-key");
   assert.deepEqual(requestOptions.headers, { Accept: "application/json" });
   assert.equal(JSON.stringify(result.body).includes("test-api-key"), false);
+});
+
+test("routes watch-provider lookups through the fixed TMDb title endpoint", async (context) => {
+  const previousFetch = global.fetch;
+  context.after(() => { global.fetch = previousFetch; });
+  let requestUrl;
+  global.fetch = async (url) => {
+    requestUrl = String(url);
+    return { ok: true, status: 200, json: async () => ({ id: 456, results: { GB: { flatrate: [] } } }) };
+  };
+
+  const result = await getTmdbData({ route: "providers", type: "tv", id: "456" }, { TMDB_READ_ACCESS_TOKEN: "test-token" });
+  const parsedUrl = new URL(requestUrl);
+  assert.equal(result.status, 200);
+  assert.equal(parsedUrl.origin, "https://api.themoviedb.org");
+  assert.equal(parsedUrl.pathname, "/3/tv/456/watch/providers");
 });

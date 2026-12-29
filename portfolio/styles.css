@@ -575,6 +575,97 @@ h2 em {
     background: #f1f1f5;
 }
 
+.nova-preview {
+    display: grid;
+    place-items: center;
+    background: #10130f;
+}
+
+.nova-window {
+    width: 82%;
+    height: 76%;
+    display: grid;
+    grid-template-rows: 27px 1fr 61px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    background: #171b16;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+}
+
+.nova-window-header {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f1f2ed;
+}
+
+.nova-window-header strong {
+    font-size: 8px;
+    letter-spacing: 1.6px;
+}
+
+.nova-window-header span {
+    margin-left: auto;
+    color: #92998e;
+    font-size: 6px;
+    letter-spacing: 1px;
+}
+
+.nova-window-feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 13px;
+    background: linear-gradient(90deg, rgba(11, 14, 11, 0.84), rgba(11, 14, 11, 0.12)), linear-gradient(135deg, #293729, #342d3a 54%, #20251f);
+}
+
+.nova-window-feature small {
+    color: #c7b6df;
+    font-size: 6px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.nova-window-feature strong {
+    margin: 3px 0;
+    color: #f3f1f6;
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(25px, 3.5vw, 38px);
+    letter-spacing: -2px;
+}
+
+.nova-window-feature span {
+    color: #c5c6bd;
+    font-size: 7px;
+}
+
+.nova-window-posters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 0 12px 10px;
+}
+
+.nova-window-posters span {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    background: linear-gradient(150deg, #61463d, #252f28 65%);
+}
+
+.nova-window-posters span:nth-child(2) {
+    background: linear-gradient(150deg, #49596a, #292832 65%);
+}
+
+.nova-window-posters span:nth-child(3) {
+    background: linear-gradient(150deg, #665742, #282a24 65%);
+}
+
+.nova-window-posters span:nth-child(4) {
+    background: linear-gradient(150deg, #584465, #292832 65%);
+}
+
 .weather-preview {
     display: grid;
     place-items: center;

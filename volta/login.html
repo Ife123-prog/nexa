@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080a0c" />
+    <meta name="description" content="Choose a display name to enter Volta." />
+    <title>Sign in — Volta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./login.js" defer></script>
+  </head>
+  <body>
+    <main class="login-main">
+      <a class="brand" href="./" aria-label="Volta home">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span class="brand-name">VOLTA<span>.</span><small>SPORTS</small></span>
+      </a>
+
+      <section aria-labelledby="login-title">
+        <div class="login-heading">
+          <p class="eyebrow"><span aria-hidden="true"></span> ALL YOUR FAVOURITE SPORTS</p>
+          <h1 id="login-title">Welcome to Volta.</h1>
+          <p>Choose a username to continue.</p>
+        </div>
+
+        <form class="login-form" id="login-form">
+          <label for="display-name">Username</label>
+          <input id="display-name" name="username" type="text" autocomplete="nickname" maxlength="40" required />
+          <p class="login-error" id="login-error" role="status" hidden></p>
+          <button type="submit">Continue</button>
+        </form>
+
+        <p class="login-policy">
+          <strong>Privacy.</strong> Your username is a display name only. It stays in this browser tab and is not sent to Volta or broadcasters. No account or password is required.
+        </p>
+        <a class="login-back" href="./">Back to the match center</a>
+      </section>
+    </main>
+  </body>
+</html>
