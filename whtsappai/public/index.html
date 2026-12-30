@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10110f" />
+    <meta name="description" content="A WhatsApp-first AI business assistant for service businesses." />
+    <title>Business Agent — Owner dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Business Agent dashboard">
+        <span class="brand-mark">B</span>
+        <span>BUSINESS<span class="brand-light"> AGENT</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="connection" id="connection-state">Checking integrations</span>
+        <form class="token-form" id="token-form">
+          <label class="sr-only" for="dashboard-token">Dashboard access token</label>
+          <input id="dashboard-token" type="password" placeholder="Dashboard token" autocomplete="current-password" />
+          <button type="submit">Unlock</button>
+        </form>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">YOUR WHATSAPP BUSINESS COPILOT</p>
+          <h1>Keep the whole business<br /><span>moving forward.</span></h1>
+          <p class="hero-copy">Customer service, finance, inventory, marketing, analysis, and operations in one assistant—with your approval on important actions.</p>
+        </div>
+        <div class="hero-badge"><span class="pulse"></span><span>OWNER CONTROL</span></div>
+      </section>
+
+      <p class="notice" id="app-message" role="status" aria-live="polite" hidden></p>
+
+      <section class="metrics" aria-label="Business summary">
+        <article class="metric"><span>Pending approvals</span><strong id="metric-pending">—</strong><small>Need your review</small></article>
+        <article class="metric"><span>Confirmed bookings</span><strong id="metric-bookings">—</strong><small>On record</small></article>
+        <article class="metric"><span>Income this month</span><strong id="metric-income">—</strong><small id="metric-currency">Business currency</small></article>
+        <article class="metric"><span>Expenses this month</span><strong id="metric-expenses">—</strong><small>Approved entries</small></article>
+        <article class="metric"><span>Low-stock items</span><strong id="metric-stock">—</strong><small>At or below reorder level</small></article>
+        <article class="metric"><span>Open operations</span><strong id="metric-tasks">—</strong><small>Tasks not completed</small></article>
+      </section>
+
+      <section class="panel setup-panel" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">GET STARTED</p><h2 id="setup-title">Business profile</h2></div>
+          <span class="section-tag" id="business-state">Not configured</span>
+        </div>
+        <form class="form-grid" id="business-form">
+          <label>Business name<input name="name" required maxlength="120" placeholder="e.g. Ada's Cleaning Services" /></label>
+          <label>Owner WhatsApp number<input name="ownerPhone" required inputmode="tel" placeholder="+2348012345678" /></label>
+          <label>WhatsApp phone number ID<input name="whatsappPhoneNumberId" required inputmode="numeric" placeholder="Meta Cloud API phone number ID" /></label>
+          <label>Currency<input name="currency" required minlength="3" maxlength="3" value="NGN" /></label>
+          <label>Timezone<input name="timezone" required value="Africa/Lagos" /></label>
+          <div class="form-action"><button class="button-primary" type="submit">Save business</button></div>
+        </form>
+        <p class="help-text">Use an international phone number for the owner. The phone number ID comes from your Meta WhatsApp Cloud API setup.</p>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel" aria-labelledby="assistant-title">
+          <div class="section-heading"><div><p class="eyebrow">TEST THE AGENT</p><h2 id="assistant-title">WhatsApp message simulator</h2></div></div>
+          <p class="help-text">Try a customer question or an owner request. Only the configured owner number can access private business information.</p>
+          <form class="stack-form" id="message-form">
+            <label>Sender WhatsApp number<input name="fromPhone" required inputmode="tel" placeholder="Use the owner number or a customer number" /></label>
+            <label>Message<textarea name="text" required maxlength="4000" rows="3" placeholder="Ask about services, request a booking, or record an expense"></textarea></label>
+            <button class="button-primary" type="submit">Ask the assistant</button>
+          </form>
+          <div class="assistant-reply" id="assistant-reply" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="panel" aria-labelledby="integrations-title">
+          <div class="section-heading"><div><p class="eyebrow">CONNECTIONS</p><h2 id="integrations-title">Setup checklist</h2></div></div>
+          <ul class="checklist" id="integration-checklist"></ul>
+          <p class="help-text">Add secrets to <code>.env.local</code>. Never paste API keys into the dashboard or commit them.</p>
+        </section>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel" aria-labelledby="services-title">
+          <div class="section-heading"><div><p class="eyebrow">CUSTOMER SERVICE</p><h2 id="services-title">Services &amp; pricing</h2></div></div>
+          <form class="compact-form" id="service-form">
+            <input name="name" required maxlength="100" placeholder="Service name" aria-label="Service name" />
+            <input name="description" maxlength="500" placeholder="Description" aria-label="Service description" />
+            <input name="priceMinor" type="number" min="0" step="1" required placeholder="Price (minor units)" aria-label="Price in minor units" />
+            <input name="durationMinutes" type="number" min="1" max="1440" required placeholder="Minutes" aria-label="Duration in minutes" />
+            <button class="button-primary" type="submit">Add service</button>
+          </form>
+          <div class="list" id="services-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="inventory-title">
+          <div class="section-heading"><div><p class="eyebrow">INVENTORY</p><h2 id="inventory-title">Supplies &amp; stock</h2></div></div>
+          <form class="compact-form inventory-form" id="inventory-form">
+            <input name="name" required maxlength="100" placeholder="Item name" aria-label="Inventory item name" />
+            <input name="quantity" type="number" min="0" step="any" required placeholder="Quantity" aria-label="Quantity" />
+            <input name="unit" maxlength="30" placeholder="Unit" aria-label="Unit" />
+            <input name="reorderLevel" type="number" min="0" step="any" value="0" placeholder="Low-stock level" aria-label="Reorder level" />
+            <button class="button-primary" type="submit">Save stock</button>
+          </form>
+          <div class="list" id="inventory-list"></div>
+        </section>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel" aria-labelledby="approvals-title">
+          <div class="section-heading"><div><p class="eyebrow">OWNER IN CONTROL</p><h2 id="approvals-title">Approval queue</h2></div><span class="section-tag" id="approval-count">0</span></div>
+          <div class="list" id="approvals-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="operations-title">
+          <div class="section-heading"><div><p class="eyebrow">OPERATIONS</p><h2 id="operations-title">Team tasks</h2></div></div>
+          <div class="list" id="operations-list"></div>
+        </section>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel" aria-labelledby="marketing-title">
+          <div class="section-heading"><div><p class="eyebrow">MARKETING</p><h2 id="marketing-title">Campaign drafts</h2></div></div>
+          <div class="list" id="campaigns-list"></div>
+          <form class="compact-form consent-form" id="consent-form">
+            <input name="phone" required inputmode="tel" placeholder="Customer phone" aria-label="Customer phone" />
+            <select name="status" aria-label="Marketing consent status"><option value="opted_in">Opted in</option><option value="opted_out">Opted out</option></select>
+            <input name="source" maxlength="120" placeholder="Consent source (required for opt-in)" aria-label="Consent source" />
+            <button class="button-secondary" type="submit">Record consent</button>
+          </form>
+          <div class="list" id="consents-list"></div>
+          <p class="help-text">Campaigns are drafts only; the agent never sends bulk marketing. Record consent and use approved WhatsApp templates before any future send.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="analysis-title">
+          <div class="section-heading"><div><p class="eyebrow">BUSINESS ANALYST</p><h2 id="analysis-title">Business pulse</h2></div><button class="button-secondary" id="refresh-button" type="button">Refresh</button></div>
+          <p class="help-text">The assistant can summarize approved income, expenses, bookings, low stock, and open operations tasks for a date range.</p>
+          <div class="report-summary" id="report-summary">Ask the owner assistant for a report in the message simulator.</div>
+        </section>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel" aria-labelledby="bookings-title">
+          <div class="section-heading"><div><p class="eyebrow">CUSTOMER SERVICE</p><h2 id="bookings-title">Bookings</h2></div></div>
+          <div class="list" id="bookings-list"></div>
+        </section>
+        <section class="panel" aria-labelledby="finance-title">
+          <div class="section-heading"><div><p class="eyebrow">FINANCE</p><h2 id="finance-title">Income, expenses &amp; invoices</h2></div></div>
+          <div class="list" id="transactions-list"></div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="inbox-title">
+        <div class="section-heading"><div><p class="eyebrow">CUSTOMER SERVICE</p><h2 id="inbox-title">Recent WhatsApp messages</h2></div></div>
+        <div class="list" id="messages-list"></div>
+      </section>
+
+      <footer class="footer-note">
+        Local-first MVP · Customer messages are processed by OpenAI when configured. Configure Meta Cloud API before using live WhatsApp.
+      </footer>
+    </main>
+  </body>
+</html>
